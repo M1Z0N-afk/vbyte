@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vbyte</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Discord & UI Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ultra luxury black-on-black matte textured background with glossy metallic topographic contour lines */
+        .vbyte-bg {
+            position: relative;
+            background-color: #030303;
+            background-image:
+                radial-gradient(ellipse 80% 55% at 50% 15%, rgba(255, 255, 255, 0.06) 0%, rgba(18, 18, 20, 0.25) 45%, rgba(3, 3, 3, 0.98) 100%),
+                radial-gradient(circle at 18% 78%, rgba(212, 212, 216, 0.045) 0%, transparent 55%),
+                radial-gradient(circle at 84% 72%, rgba(255, 255, 255, 0.04) 0%, transparent 50%),
+                repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.012) 0px, rgba(0, 0, 0, 0.22) 2px, rgba(255, 255, 255, 0.01) 4px);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Multi-layered metallic & glossy charcoal topographic contour lines */
+        .vbyte-bg::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200' viewBox='0 0 1200 1200'%3E%3Cdefs%3E%3ClinearGradient id='chromeLine' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2327272a' stop-opacity='0.35'/%3E%3Cstop offset='32%25' stop-color='%23d4d4d8' stop-opacity='0.22'/%3E%3Cstop offset='52%25' stop-color='%23ffffff' stop-opacity='0.32'/%3E%3Cstop offset='78%25' stop-color='%2352525b' stop-opacity='0.25'/%3E%3Cstop offset='100%25' stop-color='%2318181b' stop-opacity='0.38'/%3E%3C/linearGradient%3E%3ClinearGradient id='charcoalGloss' x1='100%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2318181b' stop-opacity='0.45'/%3E%3Cstop offset='45%25' stop-color='%2371717a' stop-opacity='0.18'/%3E%3Cstop offset='70%25' stop-color='%23e4e4e7' stop-opacity='0.2'/%3E%3Cstop offset='100%25' stop-color='%2309090b' stop-opacity='0.5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3C!-- Deep shadow offset layer --%3E%3Cg stroke='%23000000' stroke-opacity='0.85' stroke-width='6' transform='translate(2, 4)'%3E%3Cpath d='M-80 140 C 120 40, 260 260, 470 145 C 680 30, 820 230, 1040 120 C 1130 75, 1210 135, 1290 125'/%3E%3Cpath d='M-80 310 C 160 190, 310 420, 540 290 C 770 160, 910 385, 1130 265 C 1200 225, 1250 270, 1290 260'/%3E%3Cpath d='M-80 510 C 140 385, 330 610, 580 475 C 830 340, 960 570, 1175 445 C 1230 410, 1265 445, 1290 440'/%3E%3Cpath d='M-80 715 C 175 595, 355 815, 610 680 C 865 545, 995 765, 1190 650 C 1240 620, 1270 650, 1290 645'/%3E%3Cpath d='M-80 915 C 150 800, 340 1010, 590 885 C 840 760, 980 965, 1185 855 C 1235 828, 1268 855, 1290 850'/%3E%3Cpath d='M-80 1100 C 170 990, 350 1170, 600 1065 C 850 960, 990 1140, 1195 1045 C 1245 1020, 1270 1045, 1290 1040'/%3E%3C/g%3E%3C!-- Glossy charcoal contour band --%3E%3Cg stroke='url(%23charcoalGloss)' stroke-width='5.2'%3E%3Cpath d='M-80 140 C 120 40, 260 260, 470 145 C 680 30, 820 230, 1040 120 C 1130 75, 1210 135, 1290 125'/%3E%3Cpath d='M-80 310 C 160 190, 310 420, 540 290 C 770 160, 910 385, 1130 265 C 1200 225, 1250 270, 1290 260'/%3E%3Cpath d='M-80 510 C 140 385, 330 610, 580 475 C 830 340, 960 570, 1175 445 C 1230 410, 1265 445, 1290 440'/%3E%3Cpath d='M-80 715 C 175 595, 355 815, 610 680 C 865 545, 995 765, 1190 650 C 1240 620, 1270 650, 1290 645'/%3E%3Cpath d='M-80 915 C 150 800, 340 1010, 590 885 C 840 760, 980 965, 1185 855 C 1235 828, 1268 855, 1290 850'/%3E%3Cpath d='M-80 1100 C 170 990, 350 1170, 600 1065 C 850 960, 990 1140, 1195 1045 C 1245 1020, 1270 1045, 1290 1040'/%3E%3Cpath d='M230 -80 C 120 140, 340 310, 215 540 C 90 770, 320 920, 200 1150 C 155 1235, 225 1270, 210 1290'/%3E%3Cpath d='M640 -80 C 520 160, 740 340, 615 580 C 490 820, 720 970, 600 1200 C 570 1255, 625 1275, 615 1290'/%3E%3Cpath d='M1020 -80 C 900 150, 1110 330, 995 570 C 880 810, 1090 960, 985 1190 C 960 1245, 1005 1270, 995 1290'/%3E%3C/g%3E%3C!-- Subtle metallic chrome specular edge --%3E%3Cg stroke='url(%23chromeLine)' stroke-width='1.25'%3E%3Cpath d='M-80 138.5 C 120 38.5, 260 258.5, 470 143.5 C 680 28.5, 820 228.5, 1040 118.5 C 1130 73.5, 1210 133.5, 1290 123.5'/%3E%3Cpath d='M-80 308.5 C 160 188.5, 310 418.5, 540 288.5 C 770 158.5, 910 383.5, 1130 263.5 C 1200 223.5, 1250 268.5, 1290 258.5'/%3E%3Cpath d='M-80 508.5 C 140 383.5, 330 608.5, 580 473.5 C 830 338.5, 960 568.5, 1175 443.5 C 1230 408.5, 1265 443.5, 1290 438.5'/%3E%3Cpath d='M-80 713.5 C 175 593.5, 355 813.5, 610 678.5 C 865 543.5, 995 763.5, 1190 648.5 C 1240 618.5, 1270 648.5, 1290 643.5'/%3E%3Cpath d='M-80 913.5 C 150 798.5, 340 1008.5, 590 883.5 C 840 758.5, 980 963.5, 1185 853.5 C 1235 826.5, 1268 853.5, 1290 848.5'/%3E%3Cpath d='M-80 1098.5 C 170 988.5, 350 1168.5, 600 1063.5 C 850 958.5, 990 1138.5, 1195 1043.5 C 1245 1018.5, 1270 1043.5, 1290 1038.5'/%3E%3Cpath d='M231.5 -80 C 121.5 140, 341.5 310, 216.5 540 C 91.5 770, 321.5 920, 201.5 1150 C 156.5 1235, 226.5 1270, 211.5 1290'/%3E%3Cpath d='M641.5 -80 C 521.5 160, 741.5 340, 616.5 580 C 491.5 820, 721.5 970, 601.5 1200 C 571.5 1255, 626.5 1275, 616.5 1290'/%3E%3Cpath d='M1021.5 -80 C 901.5 150, 1111.5 330, 996.5 570 C 881.5 810, 1091.5 960, 986.5 1190 C 961.5 1245, 1006.5 1270, 996.5 1290'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 1200px 1200px;
+            background-repeat: repeat;
+            opacity: 0.9;
+        }
+
+        /* Soft luxury vignette and micro-grain depth layer */
+        .vbyte-bg::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.72) 100%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.65) 100%);
+        }
+
+        /* Keep page content above atmospheric layers */
+        .vbyte-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Custom monochrome scrollbar matching the dark luxury theme */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.22) #09090b;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+            border-left: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(161, 161, 170, 0.2) 100%);
+            border-radius: 9999px;
+            border: 2px solid #09090b;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(212, 212, 216, 0.32) 100%);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: #09090b;
+        }
+    </style>
+</head>
+<body class="vbyte-bg text-white min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 selection:bg-white selection:text-black antialiased">
+
+    <!-- Main Container -->
+    <div class="vbyte-content w-full max-w-5xl mx-auto space-y-8 my-auto">
+        
+        <!-- Top Navigation Bar -->
+        <header class="bg-black/85 backdrop-blur-xl border border-white/15 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+            <div class="flex items-center gap-3.5">
+                <!-- Auto-detecting logo.png with instant monochrome fallback -->
+                <div class="w-11 h-11 rounded-xl bg-zinc-950 border border-white/25 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                    <img 
+                        id="vbyte-logo-img"
+                        src="logo.png" 
+                        alt="vbyte logo" 
+                        class="w-full h-full object-cover"
+                        onload="handleLogoLoaded()"
+                        onerror="handleLogoMissing()"
+                    >
+                    <span id="vbyte-logo-fallback" class="hidden text-xs font-extrabold tracking-tighter text-white select-none">VB</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 id="server-name" class="text-xl font-extrabold tracking-tight text-white">vbyte</h1>
+                        <span id="live-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-white border border-white/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                            Online
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs & Quick Actions -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+                <nav class="flex flex-wrap items-center justify-center bg-zinc-950 p-1 rounded-xl border border-white/15 gap-1" aria-label="Primary Tabs">
+                    <button id="tab-btn-main" onclick="switchTab('main')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-black transition">
+                        Main
+                    </button>
+                    <button id="tab-btn-progress" onclick="switchTab('progress')" class="px-4 py-1.5 rounded-lg text-sm font-medium text-neutral-400 hover:text-white transition">
+                        Executors progress
+                    </button>
+                    <button id="tab-btn-discord" onclick="switchTab('discord')" class="px-4 py-1.5 rounded-lg text-sm font-medium text-neutral-400 hover:text-white transition">
+                        Discord Server
+                    </button>
+                </nav>
+
+                <a id="join-btn" href="https://discord.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black text-sm font-semibold transition flex items-center gap-2 active:scale-95">
+                    <i class="fa-brands fa-discord"></i>
+                    <span>Join</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- TAB 1: Main Startup View -->
+        <section id="tab-panel-main" class="space-y-6">
+            <!-- Hero Card -->
+            <div class="bg-zinc-950/90 border border-white/15 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+                <div class="max-w-3xl space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black border border-white/15 text-xs font-medium text-neutral-300">
+                        <span>Reverse Engineering &amp; Open Source</span>
+                    </div>
+
+                    <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
+                        vbyte
+                    </h2>
+
+                    <p class="text-neutral-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        vbyte is a community where we reverse engineer executors and release them <span class="text-white font-semibold">open source and free</span> for everyone to use.
+                    </p>
+
+                    <!-- Action Row -->
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button onclick="switchTab('discord')" class="px-6 py-3 rounded-xl bg-white hover:bg-neutral-200 text-black text-sm font-semibold transition flex items-center gap-2.5 active:scale-95">
+                            <i class="fa-brands fa-discord text-base"></i>
+                            <span>Discord Server</span>
+                        </button>
+                        <button onclick="switchTab('progress')" class="px-5 py-3 rounded-xl bg-black hover:bg-white/10 text-white text-sm font-medium transition border border-white/20 flex items-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-bars-progress"></i>
+                            <span>Executors progress</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disclaimer Banner -->
+            <div class="bg-black border border-white/30 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold tracking-wide text-white">Heads up on paid executors</h3>
+                    </div>
+                    <p class="text-sm text-neutral-300 leading-relaxed">
+                        Free executors we reverse engineer stay free for everyone, but <span class="text-white font-semibold underline decoration-white/40 underline-offset-4">if we reverse engineer a paid executor, you have to pay us to get the open source.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3 Pillar Cards + Live Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-zinc-950 border border-white/15 rounded-2xl p-6 space-y-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-black border border-white/15 flex items-center justify-center text-white text-sm">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">Reverse engineering</h3>
+                    <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                        We dig into binaries, trace how things actually run under the hood, and piece executors apart.
+                    </p>
+                </div>
+
+                <div class="bg-zinc-950 border border-white/15 rounded-2xl p-6 space-y-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-black border border-white/15 flex items-center justify-center text-white text-sm">
+                        <i class="fa-solid fa-code-branch"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">Open source</h3>
+                    <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                        Clear, readable source code you can check yourself without hidden junk or locked-down stuff.
+                    </p>
+                </div>
+
+                <div class="bg-zinc-950 border border-white/15 rounded-2xl p-6 flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <p class="text-xs font-medium text-neutral-400">Right now in the server</p>
+                        <div class="flex items-baseline gap-4 pt-1">
+                            <div>
+                                <span id="main-online-count" class="text-2xl font-extrabold text-white">--</span>
+                                <span class="text-xs text-neutral-400 ml-1">online</span>
+                            </div>
+                            <div class="h-4 w-px bg-white/15"></div>
+                            <div>
+                                <span id="main-channel-count" class="text-2xl font-extrabold text-white">--</span>
+                                <span class="text-xs text-neutral-400 ml-1">voice</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('discord')" class="mt-4 text-xs font-medium text-white hover:underline inline-flex items-center gap-1.5">
+                        <span>Go to Discord Server</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Executors Progress View (Hidden on startup) -->
+        <section id="tab-panel-progress" class="hidden space-y-6">
+            <div class="bg-zinc-950 border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/15 pb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Executors progress</h2>
+                        <p class="text-xs sm:text-sm text-neutral-400 mt-0.5">What we are working on and what each status circle means.</p>
+                    </div>
+                </div>
+
+                <!-- Executors -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400">Executors</h3>
+                    <div id="tracked-executors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div class="bg-black border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-bold italic text-white">ProjectKrnl</p>
+                                <p class="text-xs text-neutral-400 mt-0.5">done but reverse engineering the dll</p>
+                            </div>
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-zinc-950 border border-white/15 shrink-0" title="done but reverse engineering the dll">
+                                <span class="w-3 h-3 rounded-full bg-orange-500"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status meaning -->
+                <div class="space-y-3 pt-2 border-t border-white/15">
+                    <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400">Status meaning</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full bg-sky-400 shrink-0"></span>
+                            <span class="text-neutral-200">Working on it</span>
+                        </div>
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full bg-lime-500 shrink-0"></span>
+                            <span class="text-neutral-200">Ready to be used (with open source)</span>
+                        </div>
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full bg-slate-600 shrink-0"></span>
+                            <span class="text-neutral-200">Failed</span>
+                        </div>
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
+                            <span class="text-neutral-200">Ragequitted because of us</span>
+                        </div>
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full bg-amber-300 shrink-0"></span>
+                            <span class="text-neutral-200">Injector dosnt work (but successfully reversed engineerd)</span>
+                        </div>
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="w-3.5 h-3.5 rounded-full bg-purple-400 shrink-0"></span>
+                            <span class="text-neutral-200">Works but got problems to fix</span>
+                        </div>
+                        <div class="bg-black border border-white/15 rounded-xl px-4 py-3 flex items-center gap-3 sm:col-span-2">
+                            <span class="w-3.5 h-3.5 rounded-full bg-orange-500 shrink-0"></span>
+                            <span class="text-neutral-200">done but reverse engineering the dll</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Discord Server View (Hidden on startup) -->
+        <main id="tab-panel-discord" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Custom Live API Feed (7 cols on desktop) -->
+            <section class="lg:col-span-7 bg-zinc-950 border border-white/15 rounded-2xl p-6 space-y-6">
+                
+                <!-- Stats Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    <div class="bg-black p-4 rounded-xl border border-white/15">
+                        <p class="text-[11px] font-mono text-neutral-400 uppercase tracking-wider">Online now</p>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <span class="w-2 h-2 rounded-full bg-white"></span>
+                            <span id="online-count" class="text-2xl font-extrabold text-white">--</span>
+                        </div>
+                    </div>
+                    <div class="bg-black p-4 rounded-xl border border-white/15">
+                        <p class="text-[11px] font-mono text-neutral-400 uppercase tracking-wider">Voice channels</p>
+                        <div class="flex items-center gap-2 mt-1.5">
+                            <i class="fa-solid fa-volume-high text-neutral-400 text-xs"></i>
+                            <span id="channel-count" class="text-2xl font-extrabold text-white">--</span>
+                        </div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-black p-4 rounded-xl border border-white/15 flex flex-col justify-between">
+                        <p class="text-[11px] font-mono text-neutral-400 uppercase tracking-wider">Updates</p>
+                        <button onclick="fetchDiscordWidget()" class="mt-1.5 text-left text-xs font-mono font-semibold text-white hover:underline flex items-center gap-1.5">
+                            <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                            <span>Refresh now</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error / Notice Container -->
+                <div id="api-alert" class="hidden bg-white/5 border border-white/25 rounded-xl p-4 text-sm text-white flex items-start gap-3">
+                    <i class="fa-solid fa-triangle-exclamation mt-0.5 text-white"></i>
+                    <div>
+                        <p class="font-semibold text-xs uppercase font-mono">Couldn't load live data</p>
+                        <p id="api-alert-msg" class="text-xs text-neutral-300 mt-1">Something went wrong pulling the live Discord info.</p>
+                    </div>
+                </div>
+
+                <!-- Active Voice Channels -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+                            <i class="fa-solid fa-headset"></i> Voice channels
+                        </h2>
+                    </div>
+                    <div id="channels-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        <div class="animate-pulse bg-black border border-white/10 h-10 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Online Members Grid -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+                            <i class="fa-solid fa-users"></i> Who's online
+                        </h2>
+                        <span id="showing-members-text" class="text-xs font-mono text-neutral-400"></span>
+                    </div>
+                    <div id="members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+                        <div class="animate-pulse bg-black border border-white/10 h-14 rounded-xl"></div>
+                        <div class="animate-pulse bg-black border border-white/10 h-14 rounded-xl"></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Column: Official Discord Widget Card (5 cols on desktop) -->
+            <aside class="lg:col-span-5 bg-zinc-950 border border-white/15 rounded-2xl overflow-hidden flex flex-col">
+                <!-- Card Top Bar -->
+                <div class="px-5 py-4 bg-black border-b border-white/15 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-white text-black flex items-center justify-center text-sm">
+                            <i class="fa-brands fa-discord"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">vbyte Discord</h2>
+                            <p class="text-[11px] text-neutral-400">Server widget</p>
+                        </div>
+                    </div>
+
+                    <!-- Theme Switcher -->
+                    <div class="flex items-center bg-zinc-950 rounded-lg p-1 border border-white/15">
+                        <button onclick="setWidgetTheme('dark')" id="theme-dark-btn" class="px-2.5 py-1 rounded-md text-xs font-medium bg-white text-black transition">Dark</button>
+                        <button onclick="setWidgetTheme('light')" id="theme-light-btn" class="px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition">Light</button>
+                    </div>
+                </div>
+
+                <!-- Framed Iframe Container -->
+                <div class="p-4 bg-black flex justify-center">
+                    <div class="w-full max-w-[360px] rounded-2xl overflow-hidden border border-white/15 bg-zinc-950">
+                        <iframe 
+                            id="discord-iframe"
+                            src="https://discord.com/widget?id=1577073126741639178&theme=dark" 
+                            width="350" 
+                            height="480" 
+                            allowtransparency="true" 
+                            frameborder="0" 
+                            sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                            class="w-full h-[480px] block grayscale contrast-125 opacity-95 hover:opacity-100 transition-opacity">
+                        </iframe>
+                    </div>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="px-5 py-3 bg-black border-t border-white/15 flex items-center justify-between text-xs text-neutral-400">
+                    <span class="font-mono text-[11px]">1577073126741639178</span>
+                    <button onclick="copyServerId()" class="text-white hover:underline font-medium">Copy ID</button>
+                </div>
+            </aside>
+
+        </main>
+
+        <!-- Minimal Footer -->
+        <footer class="text-center text-xs text-neutral-500 pt-2">
+            vbyte™ &mdash; reverse engineering &amp; open source
+        </footer>
+
+        <!-- Toast Notification Box -->
+        <div id="toast" class="fixed bottom-5 right-5 bg-white text-black px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2 z-50">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toast-msg">Copied!</span>
+        </div>
+
+    </div>
+
+    <script>
+        const GUILD_ID = "1577073126741639178";
+        const WIDGET_API_URL = `https://discord.com/api/guilds/${GUILD_ID}/widget.json`;
+
+        // Edit this array directly to add/update executors in the Executors progress tab
+        const EXECUTORS_LIST = [
+            {
+                name: "ProjectKrnl",
+                status: "done but reverse engineering the dll",
+                color: "orange"
+            }
+        ];
+
+        const STATUS_COLOR_MAP = {
+            blue: "bg-sky-400",
+            green: "bg-lime-500",
+            grey: "bg-slate-600",
+            gray: "bg-slate-600",
+            red: "bg-rose-500",
+            yellow: "bg-amber-300",
+            purple: "bg-purple-400",
+            orange: "bg-orange-500"
+        };
+
+        // Switch between 'main' (startup), 'progress', and 'discord' tabs
+        function switchTab(tabName) {
+            const panels = {
+                main: document.getElementById('tab-panel-main'),
+                progress: document.getElementById('tab-panel-progress'),
+                discord: document.getElementById('tab-panel-discord')
+            };
+            const buttons = {
+                main: document.getElementById('tab-btn-main'),
+                progress: document.getElementById('tab-btn-progress'),
+                discord: document.getElementById('tab-btn-discord')
+            };
+
+            const activeClass = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-black transition";
+            const inactiveClass = "px-4 py-1.5 rounded-lg text-sm font-medium text-neutral-400 hover:text-white transition";
+
+            Object.keys(panels).forEach(key => {
+                if (key === tabName) {
+                    panels[key].classList.remove('hidden');
+                    buttons[key].className = activeClass;
+                } else {
+                    panels[key].classList.add('hidden');
+                    buttons[key].className = inactiveClass;
+                }
+            });
+
+            if (tabName === 'progress') {
+                renderExecutorProgress();
+            }
+        }
+
+        // Render executor progress cards from EXECUTORS_LIST
+        function renderExecutorProgress() {
+            const grid = document.getElementById('tracked-executors-grid');
+
+            if (!grid) return;
+
+            if (!Array.isArray(EXECUTORS_LIST) || EXECUTORS_LIST.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-neutral-400 bg-black border border-white/15 rounded-xl p-4 col-span-full">No executors added yet.</p>`;
+                return;
+            }
+
+            grid.innerHTML = EXECUTORS_LIST.map(item => {
+                const dotClass = STATUS_COLOR_MAP[(item.color || "").toLowerCase()] || "bg-orange-500";
+                const safeName = escapeHTML(item.name || "Unknown");
+                const safeStatus = escapeHTML(item.status || "");
+                return `
+                    <div class="bg-black border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold italic text-white truncate">${safeName}</p>
+                            <p class="text-xs text-neutral-400 mt-0.5 break-words">${safeStatus}</p>
+                        </div>
+                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-zinc-950 border border-white/15 shrink-0" title="${safeStatus}">
+                            <span class="w-3 h-3 rounded-full ${dotClass}"></span>
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Fetch live JSON data from Discord's Widget API
+        async function fetchDiscordWidget() {
+            const refreshIcon = document.getElementById('refresh-icon');
+            const alertBox = document.getElementById('api-alert');
+            const alertMsg = document.getElementById('api-alert-msg');
+            
+            refreshIcon.classList.add('fa-spin');
+            alertBox.classList.add('hidden');
+
+            try {
+                const response = await fetch(WIDGET_API_URL);
+                
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        throw new Error("Server Widget is currently disabled in Discord Server Settings (403 Forbidden).");
+                    } else if (response.status === 404) {
+                        throw new Error("Discord Server ID not found (404).");
+                    } else {
+                        throw new Error(`Discord API returned status ${response.status}`);
+                    }
+                }
+
+                const data = await response.json();
+                renderWidgetData(data);
+            } catch (error) {
+                console.error("Discord Widget Fetch Error:", error);
+                document.getElementById('server-name').textContent = "vbyte";
+                document.getElementById('online-count').textContent = "0";
+                document.getElementById('channel-count').textContent = "0";
+                
+                alertMsg.textContent = error.message;
+                alertBox.classList.remove('hidden');
+
+                const channelsList = document.getElementById('channels-list');
+                const membersList = document.getElementById('members-list');
+                if (channelsList) channelsList.innerHTML = `<p class="text-xs text-neutral-400 italic">No voice channel data available.</p>`;
+                if (membersList) membersList.innerHTML = `<p class="text-xs text-neutral-400 italic col-span-2">No online member data available.</p>`;
+            } finally {
+                setTimeout(() => refreshIcon.classList.remove('fa-spin'), 400);
+            }
+        }
+
+        // Render fetched JSON data into the dashboard UI
+function renderWidgetData(data) {
+            const onlineTotal = data.presence_count ?? (data.members ? data.members.length : 0);
+            const channelTotal = data.channels ? data.channels.length : 0;
+
+            document.getElementById('server-name').textContent = "vbyte";
+            document.getElementById('online-count').textContent = onlineTotal;
+            document.getElementById('channel-count').textContent = channelTotal;
+            document.getElementById('main-online-count').textContent = onlineTotal;
+            document.getElementById('main-channel-count').textContent = channelTotal;
+
+            // Update Instant Invite Link if available
+            const joinBtn = document.getElementById('join-btn');
+            if (data.instant_invite) {
+                joinBtn.href = data.instant_invite;
+            } else {
+                joinBtn.classList.add('opacity-60');
+                joinBtn.title = "No instant invite link set in Discord Widget settings";
+            }
+
+            // Render Voice Channels
+            const channelsList = document.getElementById('channels-list');
+            if (data.channels && data.channels.length > 0) {
+                const sortedChannels = [...data.channels].sort((a, b) => a.position - b.position);
+                channelsList.innerHTML = sortedChannels.map(channel => {
+                    const channelMembers = (data.members || []).filter(m => m.channel_id === channel.id);
+                    return `
+                        <div class="bg-black px-3.5 py-2.5 rounded-xl border border-white/15 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5 truncate">
+                                <i class="fa-solid fa-volume-high text-neutral-400 text-xs"></i>
+                                <span class="text-sm font-medium text-white truncate">${escapeHTML(channel.name)}</span>
+                            </div>
+                            ${channelMembers.length > 0 ? `
+                                <span class="text-xs bg-white text-black px-2 py-0.5 rounded-full font-semibold shrink-0">
+                                    ${channelMembers.length} active
+                                </span>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } else if (channelsList) {
+                channelsList.innerHTML = `<p class="text-xs text-neutral-400 bg-black p-3 rounded-xl border border-white/15 leading-relaxed">No voice channels showing up here right now. Discord only lists voice channels in the widget if one has an invite set in your server widget settings.</p>`;
+            }
+
+            // Render Online Members
+            const membersList = document.getElementById('members-list');
+            const showingMembersText = document.getElementById('showing-members-text');
+            const members = data.members || [];
+            if (showingMembersText) {
+                showingMembersText.textContent = members.length > 0 ? `${members.length} shown` : '';
+            }
+
+            if (membersList && members.length > 0) {
+                membersList.innerHTML = members.map(member => {
+                    const statusColor = getStatusColor(member.status);
+                    const gameActivity = member.game ? `Playing ${escapeHTML(member.game.name)}` : '';
+                    return `
+                        <div class="bg-black p-2.5 rounded-xl border border-white/15 flex items-center gap-3 hover:bg-white/[0.06] transition">
+                            <div class="relative shrink-0">
+                                <img 
+                                    src="${member.avatar_url}" 
+                                    alt="${escapeHTML(member.username)}" 
+                                    onerror="this.src='https://placehold.co/40x40/FFFFFF/000000?text=${encodeURIComponent(member.username.charAt(0).toUpperCase())}'"
+                                    class="w-9 h-9 rounded-full object-cover bg-zinc-900"
+                                >
+                                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${statusColor} border-2 border-black" title="${member.status}"></span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-medium text-white truncate">${escapeHTML(member.username)}</p>
+                                <p class="text-xs text-neutral-400 truncate">${gameActivity || capitalize(member.status)}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else if (membersList) {
+                membersList.innerHTML = `<p class="text-xs text-neutral-400 bg-black p-3 rounded-xl border border-white/15 col-span-2">Nobody is showing as online in the widget right now.</p>`;
+            }
+        }
+
+        // Toggle Official Discord Iframe Theme (Dark / Light)
+        function setWidgetTheme(theme) {
+            const iframe = document.getElementById('discord-iframe');
+            const darkBtn = document.getElementById('theme-dark-btn');
+            const lightBtn = document.getElementById('theme-light-btn');
+
+            iframe.src = `https://discord.com/widget?id=${GUILD_ID}&theme=${theme}`;
+
+            if (theme === 'dark') {
+                darkBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white text-black transition";
+                lightBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition";
+            } else {
+                lightBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white text-black transition";
+                darkBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition";
+            }
+        }
+
+        // Copy Server ID using execCommand fallback
+        function copyServerId() {
+            const tempInput = document.createElement('input');
+            tempInput.value = GUILD_ID;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast("Copied server ID");
+        }
+
+        // Helper: Show custom toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Helper: Map Discord status to monochrome shades
+        function getStatusColor(status) {
+            switch (status) {
+                case 'online': return 'bg-white';
+                case 'idle': return 'bg-neutral-400';
+                case 'dnd': return 'bg-neutral-600';
+                default: return 'bg-neutral-800';
+            }
+        }
+
+        // Helper: Capitalize string
+        function capitalize(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Helper: Sanitize HTML
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Initialize on load and refresh every 60 seconds
+        window.addEventListener('DOMContentLoaded', () => {
+            autoDetectLogo();
+            renderExecutorProgress();
+            fetchDiscordWidget();
+            setInterval(fetchDiscordWidget, 60000);
+        });
+
+        // Auto-detect logo.png in the same folder as the HTML file
+        function autoDetectLogo() {
+            const img = document.getElementById('vbyte-logo-img');
+            const fallback = document.getElementById('vbyte-logo-fallback');
+            if (!img) return;
+
+            // Bust cache slightly when checking local logo.png
+            const probeUrl = `logo.png?t=${Date.now()}`;
+            img.src = probeUrl;
+
+            // If already cached and complete
+            if (img.complete && img.naturalWidth > 0) {
+                handleLogoLoaded();
+            } else if (fallback) {
+                fallback.classList.remove('hidden');
+            }
+        }
+
+        function handleLogoLoaded() {
+            const img = document.getElementById('vbyte-logo-img');
+            const fallback = document.getElementById('vbyte-logo-fallback');
+            if (img && img.naturalWidth > 0) {
+                img.classList.remove('hidden');
+                if (fallback) fallback.classList.add('hidden');
+            }
+        }
+
+        function handleLogoMissing() {
+            const img = document.getElementById('vbyte-logo-img');
+            const fallback = document.getElementById('vbyte-logo-fallback');
+            if (img) img.classList.add('hidden');
+            if (fallback) fallback.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
