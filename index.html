@@ -165,7 +165,7 @@
                     </h2>
 
                     <p class="text-neutral-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-                        vbyte is a community where we reverse engineer executors and release them <span class="text-white font-semibold">open source and free</span> for everyone to use.
+                        vbyte is a community where we reverse engineer executors and <span class="text-white font-semibold">DLL files</span>, releasing free ones <span class="text-white font-semibold">open source and free</span> for everyone to use.
                     </p>
 
                     <!-- Action Row -->
@@ -205,7 +205,7 @@
                     </div>
                     <h3 class="text-base font-bold text-white">Reverse engineering</h3>
                     <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                        We dig into binaries, trace how things actually run under the hood, and piece executors apart.
+                        We can reverse engineer DLL files, dig into binaries, trace how things run under the hood, and piece executors apart.
                     </p>
                 </div>
 
@@ -427,8 +427,9 @@
     <script>
         const GUILD_ID = "1577073126741639178";
         const WIDGET_API_URL = `https://discord.com/api/guilds/${GUILD_ID}/widget.json`;
+        const POLL_INTERVAL_MS = 60000;
 
-        // Edit this array directly to add/update executors in the Executors progress tab
+        // Add items like { name: "Executor Name", status: "Working on it", color: "blue" }
         const EXECUTORS_LIST = [];
 
         const STATUS_COLOR_MAP = {
@@ -442,41 +443,31 @@
             orange: "bg-orange-500"
         };
 
-        // Switch between 'main' (startup), 'progress', and 'discord' tabs
+        const TAB_KEYS = ["main", "progress", "discord"];
+        let toastTimer = null;
+
         function switchTab(tabName) {
-            const panels = {
-                main: document.getElementById('tab-panel-main'),
-                progress: document.getElementById('tab-panel-progress'),
-                discord: document.getElementById('tab-panel-discord')
-            };
-            const buttons = {
-                main: document.getElementById('tab-btn-main'),
-                progress: document.getElementById('tab-btn-progress'),
-                discord: document.getElementById('tab-btn-discord')
-            };
+            if (!TAB_KEYS.includes(tabName)) return;
 
             const activeClass = "px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-black transition";
             const inactiveClass = "px-4 py-1.5 rounded-lg text-sm font-medium text-neutral-400 hover:text-white transition";
 
-            Object.keys(panels).forEach(key => {
-                if (key === tabName) {
-                    panels[key].classList.remove('hidden');
-                    buttons[key].className = activeClass;
-                } else {
-                    panels[key].classList.add('hidden');
-                    buttons[key].className = inactiveClass;
-                }
+            TAB_KEYS.forEach(key => {
+                const panel = document.getElementById(`tab-panel-${key}`);
+                const btn = document.getElementById(`tab-btn-${key}`);
+                const isSelected = key === tabName;
+
+                if (panel) panel.classList.toggle("hidden", !isSelected);
+                if (btn) btn.className = isSelected ? activeClass : inactiveClass;
             });
 
-            if (tabName === 'progress') {
+            if (tabName === "progress") {
                 renderExecutorProgress();
             }
         }
 
-        // Render executor progress cards from EXECUTORS_LIST
         function renderExecutorProgress() {
-            const grid = document.getElementById('tracked-executors-grid');
-
+            const grid = document.getElementById("tracked-executors-grid");
             if (!grid) return;
 
             if (!Array.isArray(EXECUTORS_LIST) || EXECUTORS_LIST.length === 0) {
@@ -485,9 +476,11 @@
             }
 
             grid.innerHTML = EXECUTORS_LIST.map(item => {
-                const dotClass = STATUS_COLOR_MAP[(item.color || "").toLowerCase()] || "bg-orange-500";
+                const colorKey = (item.color || "").toLowerCase().trim();
+                const dotClass = STATUS_COLOR_MAP[colorKey] || "bg-orange-500";
                 const safeName = escapeHTML(item.name || "Unknown");
                 const safeStatus = escapeHTML(item.status || "");
+
                 return `
                     <div class="bg-black border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
                         <div class="min-w-0">
@@ -499,240 +492,275 @@
                         </span>
                     </div>
                 `;
-            }).join('');
+            }).join("");
         }
 
-        // Fetch live JSON data from Discord's Widget API
         async function fetchDiscordWidget() {
-            const refreshIcon = document.getElementById('refresh-icon');
-            const alertBox = document.getElementById('api-alert');
-            const alertMsg = document.getElementById('api-alert-msg');
-            
-            refreshIcon.classList.add('fa-spin');
-            alertBox.classList.add('hidden');
+            const refreshIcon = document.getElementById("refresh-icon");
+            const alertBox = document.getElementById("api-alert");
+            const alertMsg = document.getElementById("api-alert-msg");
+
+            refreshIcon?.classList.add("fa-spin");
+            alertBox?.classList.add("hidden");
 
             try {
-                const response = await fetch(WIDGET_API_URL);
-                
+                const response = await fetch(WIDGET_API_URL, { cache: "no-store" });
+
                 if (!response.ok) {
                     if (response.status === 403) {
                         throw new Error("Server Widget is currently disabled in Discord Server Settings (403 Forbidden).");
-                    } else if (response.status === 404) {
-                        throw new Error("Discord Server ID not found (404).");
-                    } else {
-                        throw new Error(`Discord API returned status ${response.status}`);
                     }
+                    if (response.status === 404) {
+                        throw new Error("Discord Server ID not found (404).");
+                    }
+                    throw new Error(`Discord API returned status ${response.status}`);
                 }
 
                 const data = await response.json();
                 renderWidgetData(data);
             } catch (error) {
                 console.error("Discord Widget Fetch Error:", error);
-                document.getElementById('server-name').textContent = "vbyte";
-                document.getElementById('online-count').textContent = "0";
-                document.getElementById('channel-count').textContent = "0";
-                
-                alertMsg.textContent = error.message;
-                alertBox.classList.remove('hidden');
+                setText("server-name", "vbyte");
+                setText("online-count", "0");
+                setText("channel-count", "0");
+                setText("main-online-count", "0");
+                setText("main-channel-count", "0");
 
-                const channelsList = document.getElementById('channels-list');
-                const membersList = document.getElementById('members-list');
+                if (alertMsg && alertBox) {
+                    alertMsg.textContent = error.message;
+                    alertBox.classList.remove("hidden");
+                }
+
+                const channelsList = document.getElementById("channels-list");
+                const membersList = document.getElementById("members-list");
                 if (channelsList) channelsList.innerHTML = `<p class="text-xs text-neutral-400 italic">No voice channel data available.</p>`;
                 if (membersList) membersList.innerHTML = `<p class="text-xs text-neutral-400 italic col-span-2">No online member data available.</p>`;
             } finally {
-                setTimeout(() => refreshIcon.classList.remove('fa-spin'), 400);
+                setTimeout(() => refreshIcon?.classList.remove("fa-spin"), 400);
             }
         }
 
-        // Render fetched JSON data into the dashboard UI
-function renderWidgetData(data) {
-            const onlineTotal = data.presence_count ?? (data.members ? data.members.length : 0);
-            const channelTotal = data.channels ? data.channels.length : 0;
+        function renderWidgetData(data = {}) {
+            const members = Array.isArray(data.members) ? data.members : [];
+            const channels = Array.isArray(data.channels) ? data.channels : [];
+            const onlineTotal = data.presence_count ?? members.length;
+            const channelTotal = channels.length;
 
-            document.getElementById('server-name').textContent = "vbyte";
-            document.getElementById('online-count').textContent = onlineTotal;
-            document.getElementById('channel-count').textContent = channelTotal;
-            document.getElementById('main-online-count').textContent = onlineTotal;
-            document.getElementById('main-channel-count').textContent = channelTotal;
+            setText("server-name", "vbyte");
+            setText("online-count", onlineTotal);
+            setText("channel-count", channelTotal);
+            setText("main-online-count", onlineTotal);
+            setText("main-channel-count", channelTotal);
 
-            // Update Instant Invite Link if available
-            const joinBtn = document.getElementById('join-btn');
-            if (data.instant_invite) {
-                joinBtn.href = data.instant_invite;
-            } else {
-                joinBtn.classList.add('opacity-60');
-                joinBtn.title = "No instant invite link set in Discord Widget settings";
+            const joinBtn = document.getElementById("join-btn");
+            if (joinBtn) {
+                if (data.instant_invite) {
+                    joinBtn.href = data.instant_invite;
+                    joinBtn.classList.remove("opacity-60");
+                    joinBtn.removeAttribute("title");
+                } else {
+                    joinBtn.classList.add("opacity-60");
+                    joinBtn.title = "No instant invite link set in Discord Widget settings";
+                }
             }
 
-            // Render Voice Channels
-            const channelsList = document.getElementById('channels-list');
-            if (data.channels && data.channels.length > 0) {
-                const sortedChannels = [...data.channels].sort((a, b) => a.position - b.position);
-                channelsList.innerHTML = sortedChannels.map(channel => {
-                    const channelMembers = (data.members || []).filter(m => m.channel_id === channel.id);
-                    return `
-                        <div class="bg-black px-3.5 py-2.5 rounded-xl border border-white/15 flex items-center justify-between">
-                            <div class="flex items-center gap-2.5 truncate">
-                                <i class="fa-solid fa-volume-high text-neutral-400 text-xs"></i>
-                                <span class="text-sm font-medium text-white truncate">${escapeHTML(channel.name)}</span>
-                            </div>
-                            ${channelMembers.length > 0 ? `
-                                <span class="text-xs bg-white text-black px-2 py-0.5 rounded-full font-semibold shrink-0">
-                                    ${channelMembers.length} active
-                                </span>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-            } else if (channelsList) {
+            renderVoiceChannels(channels, members);
+            renderOnlineMembers(members);
+        }
+
+        function renderVoiceChannels(channels, members) {
+            const channelsList = document.getElementById("channels-list");
+            if (!channelsList) return;
+
+            if (channels.length === 0) {
                 channelsList.innerHTML = `<p class="text-xs text-neutral-400 bg-black p-3 rounded-xl border border-white/15 leading-relaxed">No voice channels showing up here right now. Discord only lists voice channels in the widget if one has an invite set in your server widget settings.</p>`;
+                return;
             }
 
-            // Render Online Members
-            const membersList = document.getElementById('members-list');
-            const showingMembersText = document.getElementById('showing-members-text');
-            const members = data.members || [];
-            if (showingMembersText) {
-                showingMembersText.textContent = members.length > 0 ? `${members.length} shown` : '';
-            }
-
-            if (membersList && members.length > 0) {
-                membersList.innerHTML = members.map(member => {
-                    const statusColor = getStatusColor(member.status);
-                    const gameActivity = member.game ? `Playing ${escapeHTML(member.game.name)}` : '';
-                    return `
-                        <div class="bg-black p-2.5 rounded-xl border border-white/15 flex items-center gap-3 hover:bg-white/[0.06] transition">
-                            <div class="relative shrink-0">
-                                <img 
-                                    src="${member.avatar_url}" 
-                                    alt="${escapeHTML(member.username)}" 
-                                    onerror="this.src='https://placehold.co/40x40/FFFFFF/000000?text=${encodeURIComponent(member.username.charAt(0).toUpperCase())}'"
-                                    class="w-9 h-9 rounded-full object-cover bg-zinc-900"
-                                >
-                                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${statusColor} border-2 border-black" title="${member.status}"></span>
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-sm font-medium text-white truncate">${escapeHTML(member.username)}</p>
-                                <p class="text-xs text-neutral-400 truncate">${gameActivity || capitalize(member.status)}</p>
-                            </div>
+            const sortedChannels = [...channels].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+            channelsList.innerHTML = sortedChannels.map(channel => {
+                const activeCount = members.filter(m => m.channel_id === channel.id).length;
+                return `
+                    <div class="bg-black px-3.5 py-2.5 rounded-xl border border-white/15 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5 truncate">
+                            <i class="fa-solid fa-volume-high text-neutral-400 text-xs"></i>
+                            <span class="text-sm font-medium text-white truncate">${escapeHTML(channel.name)}</span>
                         </div>
-                    `;
-                }).join('');
-            } else if (membersList) {
+                        ${activeCount > 0 ? `
+                            <span class="text-xs bg-white text-black px-2 py-0.5 rounded-full font-semibold shrink-0">
+                                ${activeCount} active
+                            </span>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderOnlineMembers(members) {
+            const membersList = document.getElementById("members-list");
+            const showingMembersText = document.getElementById("showing-members-text");
+
+            if (showingMembersText) {
+                showingMembersText.textContent = members.length > 0 ? `${members.length} shown` : "";
+            }
+
+            if (!membersList) return;
+
+            if (members.length === 0) {
                 membersList.innerHTML = `<p class="text-xs text-neutral-400 bg-black p-3 rounded-xl border border-white/15 col-span-2">Nobody is showing as online in the widget right now.</p>`;
+                return;
             }
+
+            membersList.innerHTML = members.map(member => {
+                const username = member.username || "User";
+                const safeUsername = escapeHTML(username);
+                const statusColor = getStatusColor(member.status);
+                const gameActivity = member.game?.name ? `Playing ${escapeHTML(member.game.name)}` : "";
+                const fallbackAvatar = `https://placehold.co/40x40/FFFFFF/000000?text=${encodeURIComponent(username.charAt(0).toUpperCase())}`;
+
+                return `
+                    <div class="bg-black p-2.5 rounded-xl border border-white/15 flex items-center gap-3 hover:bg-white/[0.06] transition">
+                        <div class="relative shrink-0">
+                            <img 
+                                src="${escapeHTML(member.avatar_url || fallbackAvatar)}" 
+                                alt="${safeUsername}" 
+                                onerror="this.onerror=null;this.src='${fallbackAvatar}'"
+                                class="w-9 h-9 rounded-full object-cover bg-zinc-900"
+                            >
+                            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${statusColor} border-2 border-black" title="${escapeHTML(member.status || "offline")}"></span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-white truncate">${safeUsername}</p>
+                            <p class="text-xs text-neutral-400 truncate">${gameActivity || capitalize(member.status || "online")}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
-        // Toggle Official Discord Iframe Theme (Dark / Light)
         function setWidgetTheme(theme) {
-            const iframe = document.getElementById('discord-iframe');
-            const darkBtn = document.getElementById('theme-dark-btn');
-            const lightBtn = document.getElementById('theme-light-btn');
+            const normalizedTheme = theme === "light" ? "light" : "dark";
+            const iframe = document.getElementById("discord-iframe");
+            const darkBtn = document.getElementById("theme-dark-btn");
+            const lightBtn = document.getElementById("theme-light-btn");
 
-            iframe.src = `https://discord.com/widget?id=${GUILD_ID}&theme=${theme}`;
-
-            if (theme === 'dark') {
-                darkBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white text-black transition";
-                lightBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition";
-            } else {
-                lightBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium bg-white text-black transition";
-                darkBtn.className = "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition";
+            if (iframe) {
+                iframe.src = `https://discord.com/widget?id=${GUILD_ID}&theme=${normalizedTheme}`;
             }
+
+            const activeBtnClass = "px-2.5 py-1 rounded-md text-xs font-medium bg-white text-black transition";
+            const inactiveBtnClass = "px-2.5 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-white transition";
+
+            if (darkBtn) darkBtn.className = normalizedTheme === "dark" ? activeBtnClass : inactiveBtnClass;
+            if (lightBtn) lightBtn.className = normalizedTheme === "light" ? activeBtnClass : inactiveBtnClass;
         }
 
-        // Copy Server ID using execCommand fallback
-        function copyServerId() {
-            const tempInput = document.createElement('input');
-            tempInput.value = GUILD_ID;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
+        async function copyServerId() {
+            let copied = false;
 
-            showToast("Copied server ID");
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(GUILD_ID);
+                    copied = true;
+                } catch {
+                    copied = false;
+                }
+            }
+
+            if (!copied) {
+                const tempInput = document.createElement("input");
+                tempInput.value = GUILD_ID;
+                tempInput.setAttribute("readonly", "");
+                tempInput.style.position = "fixed";
+                tempInput.style.opacity = "0";
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                copied = document.execCommand("copy");
+                document.body.removeChild(tempInput);
+            }
+
+            showToast(copied ? "Copied server ID" : "Couldn't copy server ID");
         }
 
-        // Helper: Show custom toast notification
         function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-msg');
+            const toast = document.getElementById("toast");
+            const toastMsg = document.getElementById("toast-msg");
+            if (!toast || !toastMsg) return;
+
             toastMsg.textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
+            toast.classList.remove("translate-y-20", "opacity-0");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
             }, 2500);
         }
 
-        // Helper: Map Discord status to monochrome shades
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = String(value);
+        }
+
         function getStatusColor(status) {
             switch (status) {
-                case 'online': return 'bg-white';
-                case 'idle': return 'bg-neutral-400';
-                case 'dnd': return 'bg-neutral-600';
-                default: return 'bg-neutral-800';
+                case "online": return "bg-white";
+                case "idle": return "bg-neutral-400";
+                case "dnd": return "bg-neutral-600";
+                default: return "bg-neutral-800";
             }
         }
 
-        // Helper: Capitalize string
         function capitalize(str) {
-            if (!str) return '';
+            if (!str) return "";
             return str.charAt(0).toUpperCase() + str.slice(1);
         }
 
-        // Helper: Sanitize HTML
         function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
+            if (!str) return "";
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                "'": "&#39;",
+                '"': "&quot;"
             }[tag]));
         }
 
-        // Initialize on load and refresh every 60 seconds
-        window.addEventListener('DOMContentLoaded', () => {
-            autoDetectLogo();
-            renderExecutorProgress();
-            fetchDiscordWidget();
-            setInterval(fetchDiscordWidget, 60000);
-        });
-
-        // Auto-detect logo.png in the same folder as the HTML file
         function autoDetectLogo() {
-            const img = document.getElementById('vbyte-logo-img');
-            const fallback = document.getElementById('vbyte-logo-fallback');
+            const img = document.getElementById("vbyte-logo-img");
             if (!img) return;
 
-            // Bust cache slightly when checking local logo.png
-            const probeUrl = `logo.png?t=${Date.now()}`;
-            img.src = probeUrl;
-
-            // If already cached and complete
-            if (img.complete && img.naturalWidth > 0) {
-                handleLogoLoaded();
-            } else if (fallback) {
-                fallback.classList.remove('hidden');
+            if (img.complete) {
+                if (img.naturalWidth > 0) {
+                    handleLogoLoaded();
+                } else {
+                    handleLogoMissing();
+                }
             }
         }
 
         function handleLogoLoaded() {
-            const img = document.getElementById('vbyte-logo-img');
-            const fallback = document.getElementById('vbyte-logo-fallback');
+            const img = document.getElementById("vbyte-logo-img");
+            const fallback = document.getElementById("vbyte-logo-fallback");
             if (img && img.naturalWidth > 0) {
-                img.classList.remove('hidden');
-                if (fallback) fallback.classList.add('hidden');
+                img.classList.remove("hidden");
+                fallback?.classList.add("hidden");
             }
         }
 
         function handleLogoMissing() {
-            const img = document.getElementById('vbyte-logo-img');
-            const fallback = document.getElementById('vbyte-logo-fallback');
-            if (img) img.classList.add('hidden');
-            if (fallback) fallback.classList.remove('hidden');
+            const img = document.getElementById("vbyte-logo-img");
+            const fallback = document.getElementById("vbyte-logo-fallback");
+            img?.classList.add("hidden");
+            fallback?.classList.remove("hidden");
         }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            autoDetectLogo();
+            renderExecutorProgress();
+            fetchDiscordWidget();
+            setInterval(fetchDiscordWidget, POLL_INTERVAL_MS);
+        });
     </script>
 </body>
 </html>
-```[cite: 1]
