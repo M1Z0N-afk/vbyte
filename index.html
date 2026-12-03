@@ -136,9 +136,6 @@
                     <button type="button" id="tab-btn-main" onclick="switchTab('main')" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-black transition">
                         Main
                     </button>
-                    <button type="button" id="tab-btn-progress" onclick="switchTab('progress')" class="px-4 py-1.5 rounded-lg text-sm font-medium text-neutral-400 hover:text-white transition">
-                        Executors progress
-                    </button>
                     <button type="button" id="tab-btn-buy" onclick="switchTab('buy')" class="px-4 py-1.5 rounded-lg text-sm font-medium text-neutral-400 hover:text-white transition">
                         Buy
                     </button>
@@ -176,10 +173,6 @@
                         <button type="button" onclick="switchTab('buy')" class="px-6 py-3 rounded-xl bg-white hover:bg-neutral-200 text-black text-sm font-semibold transition flex items-center gap-2.5 active:scale-95">
                             <i class="fa-solid fa-bag-shopping text-sm"></i>
                             <span>Buy Paid Open Source Executor ($10)</span>
-                        </button>
-                        <button type="button" onclick="switchTab('progress')" class="px-5 py-3 rounded-xl bg-black hover:bg-white/10 text-white text-sm font-medium transition border border-white/20 flex items-center gap-2 active:scale-95">
-                            <i class="fa-solid fa-bars-progress"></i>
-                            <span>Executors progress</span>
                         </button>
                         <button type="button" onclick="switchTab('discord')" class="px-5 py-3 rounded-xl bg-black hover:bg-white/10 text-white text-sm font-medium transition border border-white/20 flex items-center gap-2 active:scale-95">
                             <i class="fa-brands fa-discord text-base"></i>
@@ -254,7 +247,7 @@
             </div>
         </section>
 
-        <!-- TAB 2: Executors Progress View (Hidden on startup) -->
+        <!-- TAB 2: Buy Paid Open Source Executor ($10.00) -->
         <section id="tab-panel-progress" class="hidden space-y-6">
             <div class="bg-zinc-950 border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/15 pb-4">
@@ -774,21 +767,7 @@
             priceUsd: 10.00
         });
 
-        // Add items like { name: "Executor Name", status: "Working on it", color: "blue" }
-        const EXECUTORS_LIST = [];
-
-        const STATUS_COLOR_MAP = Object.freeze({
-            blue: "bg-sky-400",
-            green: "bg-lime-500",
-            grey: "bg-slate-600",
-            gray: "bg-slate-600",
-            red: "bg-rose-500",
-            yellow: "bg-amber-300",
-            purple: "bg-purple-400",
-            orange: "bg-orange-500"
-        });
-
-        const ALLOWED_TABS = Object.freeze(["main", "progress", "buy", "discord"]);
+        const ALLOWED_TABS = Object.freeze(["main", "buy", "discord"]);
         const ALLOWED_STAGES = Object.freeze([1, 2, 3, 4]);
         const ALLOWED_PAYMENT_METHODS = Object.freeze(["btc"]); // Card is locked ("coming soon")
 
@@ -979,9 +958,7 @@
             secureCheckoutStore.patch({ activeTab: tabName });
             enforceServerStateIntegrity();
 
-            if (tabName === "progress") {
-                renderExecutorProgress();
-            } else if (tabName === "buy") {
+            if (tabName === "buy") {
                 syncOrderSummary();
             }
         }
@@ -990,16 +967,23 @@
         // BUY TAB & BITCOIN PAYMENT FLOW ($10.00 SINGLE PRODUCT)
         // =========================================================================
 
+        function hasValidBuyerDetails() {
+            const discordVal = (document.getElementById("buyer-discord")?.value || "").trim();
+            const emailVal = (document.getElementById("buyer-email")?.value || "").trim();
+            const discordOk = /^[a-zA-Z0-9_.]{2,32}$/.test(discordVal);
+            const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+            return { ok: discordOk && emailOk, discordVal, emailVal };
+        }
+
         function selectPaymentMethod(method) {
-            if (!ALLOWED_PAYMENT_METHODS.includes(method)) {
+            if (method === "card") {
+                showToast("Card payments — coming soon");
                 secureCheckoutStore.patch({ selectedPaymentMethod: "btc" });
-                showToast(method === "card" ? "Card payments are coming soon" : "Unsupported payment method");
                 syncOrderSummary();
                 return;
             }
 
             secureCheckoutStore.patch({ selectedPaymentMethod: "btc" });
-
             const cardBtn = document.getElementById("method-btn-card");
             const btcBtn = document.getElementById("method-btn-btc");
 
@@ -1013,63 +997,53 @@
             syncOrderSummary();
         }
 
-        function hasValidBuyerDetails() {
-            const discordVal = (document.getElementById("buyer-discord")?.value || "").trim();
-            const emailVal = (document.getElementById("buyer-email")?.value || "").trim();
-            const discordOk = /^[a-zA-Z0-9_.]{2,32}$/.test(discordVal);
-            const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
-            return { ok: discordOk && emailOk, discordVal, emailVal };
-        }
-
         function completeStage1() {
-            const check = hasValidBuyerDetails();
+            if (!enforceRateLimit()) return;
+
+            const buyer = hasValidBuyerDetails();
             const errorEl = document.getElementById("stage-1-error");
-            if (!check.ok) {
+
+            if (!buyer.ok) {
                 errorEl?.classList.remove("hidden");
                 return;
             }
+
             errorEl?.classList.add("hidden");
-            issuePaymentAttemptToken(check);
+            issuePaymentAttemptToken(buyer);
             goToCheckoutStage(2);
         }
 
-        function goToCheckoutStage(stage) {
-            const numericStage = Number(stage);
-            if (!ALLOWED_STAGES.includes(numericStage)) {
-                return;
-            }
+        function goToCheckoutStage(requestedStage) {
+            if (!ALLOWED_STAGES.includes(requestedStage)) return;
 
+            let stage = requestedStage;
             const s = secureCheckoutStore.get();
-            const buyerCheck = hasValidBuyerDetails();
 
-            if (numericStage === 4 && !s.verifiedReceiptRecord) {
-                showToast("Complete Bitcoin payment verification first");
-                return;
-            }
-
-            let targetStage = numericStage;
-            if (targetStage > 1 && !buyerCheck.ok) {
+            if (stage > 1 && !hasValidBuyerDetails().ok) {
                 document.getElementById("stage-1-error")?.classList.remove("hidden");
-                targetStage = 1;
-            } else if (targetStage >= 2 && !s.paymentAttemptToken && buyerCheck.ok) {
-                issuePaymentAttemptToken(buyerCheck);
+                stage = 1;
+            }
+            if (stage === 3 && !s.paymentAttemptToken) {
+                stage = 2;
+            }
+            if (stage === 4 && !s.verifiedReceiptRecord) {
+                stage = 3;
             }
 
-            secureCheckoutStore.patch({ currentCheckoutStage: targetStage });
+            secureCheckoutStore.patch({ currentCheckoutStage: stage });
 
             ["checkout-stage-1", "checkout-stage-2", "checkout-stage-3-btc", "checkout-stage-4"].forEach(id => {
                 document.getElementById(id)?.classList.add("hidden");
             });
 
-            if (targetStage === 1) {
+            if (stage === 1) {
                 document.getElementById("checkout-stage-1")?.classList.remove("hidden");
-            } else if (targetStage === 2) {
+            } else if (stage === 2) {
                 document.getElementById("checkout-stage-2")?.classList.remove("hidden");
-            } else if (targetStage === 3) {
-                selectPaymentMethod("btc");
+            } else if (stage === 3) {
                 document.getElementById("checkout-stage-3-btc")?.classList.remove("hidden");
                 updateBtcPaymentView();
-            } else if (targetStage === 4) {
+            } else if (stage === 4) {
                 document.getElementById("checkout-stage-4")?.classList.remove("hidden");
             }
 
@@ -1077,73 +1051,64 @@
                 const pill = document.getElementById(`stage-pill-${i}`);
                 if (!pill) continue;
 
-                if (i === targetStage) {
+                if (i === stage) {
                     pill.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-black";
-                } else if (i < targetStage) {
+                } else if (i < stage) {
                     pill.className = "px-3 py-1.5 rounded-lg text-xs font-medium transition bg-zinc-900 text-white border border-white/15";
                 } else {
                     pill.className = "px-3 py-1.5 rounded-lg text-xs font-medium transition text-neutral-500";
                 }
             }
 
-            enforceServerStateIntegrity();
             syncOrderSummary();
+            enforceServerStateIntegrity();
         }
 
         function syncOrderSummary() {
-            const product = getAuthoritativeProduct();
-            const { btcUsdPrice } = secureCheckoutStore.get();
-            const btcAmount = (product.priceUsd / btcUsdPrice).toFixed(8);
-            secureCheckoutStore.patch({ currentBtcAmount: btcAmount });
+            const pkg = getAuthoritativeProduct();
+            const s = secureCheckoutStore.get();
+            const btcAmt = (pkg.priceUsd / s.btcUsdPrice).toFixed(8);
+            secureCheckoutStore.patch({ currentBtcAmount: btcAmt });
 
-            setText("stage1-btc-approx", `≈ ${btcAmount} BTC`);
-            setText("summary-total-usd", `$${product.priceUsd.toFixed(2)}`);
-            setText("summary-total-btc", `≈ ${btcAmount} BTC`);
+            setText("stage1-btc-approx", `≈ ${btcAmt} BTC`);
+            setText("summary-total-usd", `$${pkg.priceUsd.toFixed(2)}`);
+            setText("summary-total-btc", `≈ ${btcAmt} BTC`);
             setText("summary-method", "Bitcoin");
         }
 
-        // =========================================================================
-        // BITCOIN RATE, QR & RECEIPT FINALIZATION
-        // =========================================================================
-
         async function fetchLiveBtcRate() {
             try {
-                const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd", {
-                    cache: "no-store"
-                });
-                if (!res.ok) throw new Error("BTC rate fetch failed");
-                const data = await res.json();
-                const rate = Number(data?.bitcoin?.usd);
-                if (Number.isFinite(rate) && rate > 0) {
+                const res = await fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot", { cache: "no-store" });
+                if (!res.ok) return;
+                const payload = await res.json();
+                const rate = parseFloat(payload?.data?.amount);
+                if (Number.isFinite(rate) && rate > 100) {
                     secureCheckoutStore.patch({ btcUsdPrice: rate });
+                    syncOrderSummary();
+                    const s = secureCheckoutStore.get();
+                    if (s.currentCheckoutStage === 3) {
+                        updateBtcPaymentView();
+                    }
                 }
             } catch {
-                // Keep fallback btcUsdPrice if offline or rate-limited
-            } finally {
-                syncOrderSummary();
-                updateBtcPaymentView();
+                // Keep fallback rate if network request fails
             }
         }
 
         function updateBtcPaymentView() {
-            const product = getAuthoritativeProduct();
-            const { btcUsdPrice } = secureCheckoutStore.get();
-            const btcAmount = (product.priceUsd / btcUsdPrice).toFixed(8);
-            secureCheckoutStore.patch({ currentBtcAmount: btcAmount });
+            const pkg = getAuthoritativeProduct();
+            const s = secureCheckoutStore.get();
+            const btcAmt = (pkg.priceUsd / s.btcUsdPrice).toFixed(8);
+            secureCheckoutStore.patch({ currentBtcAmount: btcAmt });
 
-            setText("btc-exact-amount", `${btcAmount} BTC`);
-            setText("btc-rate-note", `1 BTC ≈ $${btcUsdPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })} USD`);
+            setText("btc-exact-amount", `${btcAmt} BTC`);
+            setText("btc-rate-note", `1 BTC ≈ $${s.btcUsdPrice.toLocaleString("en-US", { maximumFractionDigits: 0 })} ($${pkg.priceUsd.toFixed(2)})`);
+            setText("btc-wallet-display", SERVER_VERIFIED_BTC_ADDRESS);
 
             const qrImg = document.getElementById("btc-qr-img");
             if (qrImg) {
-                const btcUri = `bitcoin:${SERVER_VERIFIED_BTC_ADDRESS}?amount=${btcAmount}`;
-                const encoded = encodeURIComponent(btcUri);
-                const fallbackQr = `https://placehold.co/160x160/FFFFFF/000000?text=BTC+QR`;
-                qrImg.onerror = () => {
-                    qrImg.onerror = null;
-                    qrImg.src = fallbackQr;
-                };
-                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encoded}`;
+                const bip21Uri = `bitcoin:${SERVER_VERIFIED_BTC_ADDRESS}?amount=${btcAmt}`;
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(bip21Uri)}`;
             }
 
             validateBtcTxid();
@@ -1153,534 +1118,313 @@
             const input = document.getElementById("btc-txid-input");
             const badge = document.getElementById("btc-txid-badge");
             const msg = document.getElementById("btc-txid-msg");
-            const btn = document.getElementById("submit-btc-btn");
+            const submitBtn = document.getElementById("submit-btc-btn");
             if (!input) return;
 
-            const clean = input.value.replace(/[^a-fA-F0-9]/g, "").slice(0, 64).toLowerCase();
-            input.value = clean;
+            const txid = input.value.trim();
+            const isValidTxid = /^[a-fA-F0-9]{64}$/.test(txid);
 
-            if (badge) badge.textContent = `${clean.length}/64 hex`;
-
-            const isValid = /^[a-f0-9]{64}$/.test(clean);
-            if (!clean) {
+            if (!txid) {
+                if (badge) {
+                    badge.textContent = "64 hex chars";
+                    badge.className = "text-xs font-mono text-neutral-500";
+                }
                 if (msg) {
-                    msg.textContent = "Paste your 64-character transaction ID after sending BTC.";
+                    msg.textContent = "Paste your transaction ID after sending BTC.";
                     msg.className = "text-xs text-neutral-400";
                 }
-            } else if (!isValid) {
-                if (msg) {
-                    msg.textContent = `Enter all 64 hex characters (${64 - clean.length} remaining).`;
-                    msg.className = "text-xs text-amber-300";
+                input.style.borderColor = "";
+            } else if (!isValidTxid) {
+                if (badge) {
+                    badge.textContent = `${txid.length}/64`;
+                    badge.className = "text-xs font-mono text-rose-400";
                 }
-            } else {
                 if (msg) {
-                    msg.textContent = "Valid TXID format ready for receipt.";
+                    msg.textContent = "Must be a 64-character hex transaction ID.";
+                    msg.className = "text-xs text-rose-400";
+                }
+                input.style.borderColor = "#fb7185";
+            } else {
+                if (badge) {
+                    badge.textContent = "Valid TXID";
+                    badge.className = "text-xs font-mono text-lime-400";
+                }
+                if (msg) {
+                    msg.textContent = "Transaction ID format looks good.";
                     msg.className = "text-xs text-lime-400";
                 }
+                input.style.borderColor = "#a3e635";
             }
 
-            if (btn) btn.disabled = !isValid;
-            return isValid;
+            if (submitBtn) {
+                submitBtn.disabled = !isValidTxid;
+            }
         }
 
         async function submitBtcPayment() {
             if (!enforceRateLimit()) return;
 
-            const buyer = hasValidBuyerDetails();
-            if (!buyer.ok) {
-                goToCheckoutStage(1);
-                return;
-            }
-
             const s = secureCheckoutStore.get();
-            if (!s.paymentAttemptToken) {
-                showToast("Start checkout from Step 1");
+            const buyer = hasValidBuyerDetails();
+            if (!buyer.ok || !s.paymentAttemptToken) {
+                showToast("Complete buyer details first");
                 goToCheckoutStage(1);
                 return;
             }
 
-            if (!validateBtcTxid()) {
+            const txid = (document.getElementById("btc-txid-input")?.value || "").trim();
+            if (!/^[a-fA-F0-9]{64}$/.test(txid)) {
                 showToast("Enter a valid 64-char BTC TXID");
                 return;
             }
 
-            const txid = (document.getElementById("btc-txid-input")?.value || "").trim().toLowerCase();
-            const shortTxid = `${txid.slice(0, 8)}...${txid.slice(-8)}`;
-            const product = getAuthoritativeProduct();
+            const pkg = getAuthoritativeProduct();
+            const btcAmt = (pkg.priceUsd / s.btcUsdPrice).toFixed(8);
+            const maskedTxid = `${txid.slice(0, 6)}...${txid.slice(-6)}`;
 
             await finalizeReceipt({
-                product,
-                buyer,
-                paymentMethod: "btc",
-                maskedPayment: `Bitcoin (TXID ${shortTxid})`,
-                amountLabel: `$${product.priceUsd.toFixed(2)} (${s.currentBtcAmount} BTC)`
+                methodLabel: `Bitcoin (${btcAmt} BTC)`,
+                maskedPayment: `BTC TXID ${maskedTxid}`,
+                amountLabel: `$${pkg.priceUsd.toFixed(2)}`,
+                buyer
             });
         }
 
-        async function finalizeReceipt({ product, buyer, paymentMethod, maskedPayment, amountLabel }) {
-            if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
-                showToast("Payment method not allowed");
-                return;
-            }
+        async function finalizeReceipt({ methodLabel, maskedPayment, amountLabel, buyer }) {
+            const pkg = getAuthoritativeProduct();
+            const orderId = `VB-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+            const issuedAtUtc = new Date().toISOString();
 
-            const orderId = `VB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-            const issuedAtUtc = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
-
-            const basePayload = {
+            const record = {
                 orderId,
-                productId: product.id,
-                productName: product.name,
-                priceUsd: product.priceUsd,
-                paymentMethod,
-                maskedPayment,
+                productId: pkg.id,
+                productName: pkg.name,
+                priceUsd: pkg.priceUsd,
                 amountLabel,
+                paymentMethod: methodLabel,
+                maskedPayment,
                 discord: buyer.discordVal,
                 email: buyer.emailVal,
-                issuedAtUtc
+                issuedAtUtc,
+                integrityCode: ""
             };
+            record.integrityCode = await computeOrderIntegrityHash(record);
 
-            const signature = await computeOrderIntegrityHash(basePayload);
-            const record = Object.freeze({ ...basePayload, signature });
-            secureCheckoutStore.patch({ verifiedReceiptRecord: record });
+            secureCheckoutStore.patch({
+                verifiedReceiptRecord: Object.freeze(record),
+                paymentAttemptToken: null
+            });
 
-            const detailsBox = document.getElementById("receipt-details-box");
-            if (detailsBox) {
-                const rows = [
-                    ["Order ID", record.orderId],
-                    ["Product", record.productName],
-                    ["Amount", record.amountLabel],
-                    ["Payment", record.maskedPayment],
-                    ["Discord", record.discord],
-                    ["Email", record.email],
-                    ["Issued", record.issuedAtUtc],
-                    ["Hash", record.signature]
-                ];
-
-                detailsBox.innerHTML = rows.map(([label, val]) => `
-                    <div class="px-4 py-2.5 flex items-center justify-between gap-4">
-                        <span class="text-neutral-400">${escapeHTML(label)}</span>
-                        <span class="text-white font-semibold text-right break-all">${escapeHTML(val)}</span>
-                    </div>
-                `).join("");
+            const receiptBox = document.getElementById("receipt-details-box");
+            if (receiptBox) {
+                receiptBox.innerHTML = `
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Order ID</span><span class="text-white font-bold">${escapeHTML(record.orderId)}</span></div>
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Product</span><span class="text-white">${escapeHTML(record.productName)}</span></div>
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Amount</span><span class="text-emerald-400 font-bold">${escapeHTML(record.amountLabel)}</span></div>
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Payment</span><span class="text-white">${escapeHTML(record.paymentMethod)}</span></div>
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Discord</span><span class="text-white">${escapeHTML(record.discord)}</span></div>
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Email</span><span class="text-white">${escapeHTML(record.email)}</span></div>
+                    <div class="flex justify-between gap-2 px-4 py-2.5"><span class="text-neutral-400">Integrity Ref</span><span class="text-neutral-300">${escapeHTML(record.integrityCode)}</span></div>
+                `;
             }
 
             goToCheckoutStage(4);
-            showToast("Receipt ready — download the PDF");
+            showToast("Receipt ready — download PDF");
+        }
+
+        function buildReceiptPdfBytes(record) {
+            const canvas = document.createElement("canvas");
+            const width = 1200;
+            const height = 1600;
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return null;
+
+            // Obsidian dark background
+            ctx.fillStyle = "#060608";
+            ctx.fillRect(0, 0, width, height);
+
+            // Outer frame
+            ctx.strokeStyle = "rgba(255,255,255,0.22)";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(48, 48, width - 96, height - 96);
+
+            // Header bar
+            ctx.fillStyle = "#111116";
+            ctx.fillRect(50, 50, width - 100, 190);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 44px Inter, sans-serif";
+            ctx.fillText("vbyte", 96, 125);
+
+            ctx.fillStyle = "#a1a1aa";
+            ctx.font = "600 20px monospace";
+            ctx.fillText("PAID OPEN SOURCE EXECUTOR — OFFICIAL RECEIPT", 96, 175);
+
+            ctx.fillStyle = "#34d399";
+            ctx.font = "700 22px monospace";
+            ctx.fillText("$10.00 USD", width - 250, 132);
+
+            // Details rows
+            const rows = [
+                ["ORDER ID", record.orderId],
+                ["PRODUCT", record.productName],
+                ["AMOUNT", `${record.amountLabel} USD`],
+                ["PAYMENT", record.paymentMethod],
+                ["DISCORD", record.discord],
+                ["EMAIL", record.email],
+                ["ISSUED UTC", record.issuedAtUtc],
+                ["INTEGRITY REF", record.integrityCode]
+            ];
+
+            let y = 310;
+            rows.forEach(([label, val]) => {
+                ctx.fillStyle = "#0e0e13";
+                ctx.fillRect(96, y - 42, width - 192, 74);
+                ctx.strokeStyle = "rgba(255,255,255,0.12)";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(96, y - 42, width - 192, 74);
+
+                ctx.fillStyle = "#a1a1aa";
+                ctx.font = "600 18px monospace";
+                ctx.fillText(label, 124, y + 4);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "700 20px monospace";
+                ctx.fillText(String(val), 400, y + 4);
+
+                y += 92;
+            });
+
+            // Next steps box
+            y += 20;
+            ctx.fillStyle = "#111116";
+            ctx.fillRect(96, y, width - 192, 340);
+            ctx.strokeStyle = "rgba(255,255,255,0.2)";
+            ctx.strokeRect(96, y, width - 192, 340);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "700 24px Inter, sans-serif";
+            ctx.fillText("Next Steps (Ticket & Delivery)", 128, y + 54);
+
+            ctx.fillStyle = "#d4d4d8";
+            ctx.font = "400 21px Inter, sans-serif";
+            const steps = [
+                "1. Join the vbyte Discord server and open a ticket.",
+                "2. Send this PDF receipt to me (the owner) in the ticket.",
+                "3. Wait for me to verify your receipt.",
+                "4. Answer 'What paid executor would you like?' and claim yours."
+            ];
+            steps.forEach((line, idx) => {
+                ctx.fillText(line, 128, y + 112 + idx * 52);
+            });
+
+            // Convert canvas to JPEG bytes for compact PDF embedding
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+            const base64 = dataUrl.split(",")[1];
+            const binaryStr = atob(base64);
+            const jpgBytes = new Uint8Array(binaryStr.length);
+            for (let i = 0; i < binaryStr.length; i++) {
+                jpgBytes[i] = binaryStr.charCodeAt(i);
+            }
+
+            const encoder = new TextEncoder();
+            const imgW = 520;
+            const imgH = Math.round((imgW * height) / width);
+            const pageW = 612;
+            const pageH = 792;
+            const posX = Math.round((pageW - imgW) / 2);
+            const posY = Math.round((pageH - imgH) / 2);
+
+            const streamHeader = encoder.encode(
+                `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`
+            );
+            const streamFooter = encoder.encode(`\nendstream\nendobj\n`);
+            const contentStream = encoder.encode(`q ${imgW} 0 0 ${imgH} ${posX} ${posY} cm /Im0 Do Q`);
+
+            const obj1 = encoder.encode(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+            const obj2 = encoder.encode(`2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`);
+            const obj3 = encoder.encode(
+                `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+            );
+            const obj5 = encoder.encode(
+                `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n`
+            );
+            const obj5End = encoder.encode(`\nendstream\nendobj\n`);
+
+            const header = encoder.encode("%PDF-1.4\n");
+            const parts = [header, obj1, obj2, obj3, streamHeader, jpgBytes, streamFooter, obj5, contentStream, obj5End];
+
+            // Compute byte offsets for xref
+            const offsets = [0];
+            let cursor = 0;
+            for (let i = 0; i < parts.length; i++) {
+                if (i === 1 || i === 2 || i === 3 || i === 4 || i === 7) {
+                    offsets.push(cursor);
+                }
+                cursor += parts[i].length;
+            }
+
+            const xrefStart = cursor;
+            let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+            for (let i = 1; i < offsets.length; i++) {
+                xref += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+            }
+            xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+            parts.push(encoder.encode(xref));
+
+            const totalLen = parts.reduce((acc, p) => acc + p.length, 0);
+            const pdfBuffer = new Uint8Array(totalLen);
+            let offset = 0;
+            for (const p of parts) {
+                pdfBuffer.set(p, offset);
+                offset += p.length;
+            }
+            return pdfBuffer;
+        }
+
+        function downloadReceiptPdf() {
+            const record = secureCheckoutStore.get().verifiedReceiptRecord;
+            if (!record) {
+                showToast("Complete a verified payment first");
+                return;
+            }
+
+            const pdfBytes = buildReceiptPdfBytes(record);
+            if (!pdfBytes) {
+                showToast("Couldn't generate PDF");
+                return;
+            }
+
+            const blob = new Blob([pdfBytes], { type: "application/pdf" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `vbyte-receipt-${record.orderId}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+            showToast("Downloaded PDF receipt");
         }
 
         function resetCheckout() {
             secureCheckoutStore.resetReceipt();
-            ["buyer-discord", "buyer-email", "btc-txid-input"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = "";
-            });
+            const discordInput = document.getElementById("buyer-discord");
+            const emailInput = document.getElementById("buyer-email");
+            const txidInput = document.getElementById("btc-txid-input");
+
+            if (discordInput) discordInput.value = "";
+            if (emailInput) emailInput.value = "";
+            if (txidInput) txidInput.value = "";
+
             goToCheckoutStage(1);
-            validateBtcTxid();
         }
 
         // =========================================================================
-        // UPGRADED PDF RECEIPT GENERATOR (HIGH-DPI DARK CANVAS -> PDF 1.4)
-        // =========================================================================
-
-        function sanitizePdfText(str) {
-            return String(str || "")
-                .replace(/[^\x20-\x7E]/g, "-")
-                .replace(/\\/g, "\\\\")
-                .replace(/\(/g, "\\(")
-                .replace(/\)/g, "\\)");
-        }
-
-        function drawRoundedRect(ctx, x, y, w, h, r) {
-            const radius = Math.min(r, w / 2, h / 2);
-            ctx.beginPath();
-            ctx.moveTo(x + radius, y);
-            ctx.arcTo(x + w, y, x + w, y + h, radius);
-            ctx.arcTo(x + w, y + h, x, y + h, radius);
-            ctx.arcTo(x, y + h, x, y, radius);
-            ctx.arcTo(x, y, x + w, y, radius);
-            ctx.closePath();
-        }
-
-        function renderDarkLuxuryReceiptCanvas(record) {
-            const scale = 2;
-            const width = 1240;
-            const height = 1754;
-            const canvas = document.createElement("canvas");
-            canvas.width = width * scale;
-            canvas.height = height * scale;
-
-            const ctx = canvas.getContext("2d");
-            if (!ctx) return null;
-
-            ctx.scale(scale, scale);
-
-            ctx.fillStyle = "#040406";
-            ctx.fillRect(0, 0, width, height);
-
-            const bgGlow = ctx.createRadialGradient(width * 0.5, 260, 40, width * 0.5, 420, 720);
-            bgGlow.addColorStop(0, "rgba(255, 255, 255, 0.08)");
-            bgGlow.addColorStop(0.55, "rgba(39, 39, 42, 0.14)");
-            bgGlow.addColorStop(1, "rgba(4, 4, 6, 0)");
-            ctx.fillStyle = bgGlow;
-            ctx.fillRect(0, 0, width, height);
-
-            const cardX = 80;
-            const cardY = 84;
-            const cardW = width - 160;
-            const cardH = height - 168;
-
-            drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 36);
-            const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
-            cardGrad.addColorStop(0, "#121215");
-            cardGrad.addColorStop(0.5, "#09090b");
-            cardGrad.addColorStop(1, "#050507");
-            ctx.fillStyle = cardGrad;
-            ctx.fill();
-
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-            ctx.stroke();
-
-            const headerH = 190;
-            ctx.save();
-            drawRoundedRect(ctx, cardX, cardY, cardW, headerH, 36);
-            ctx.clip();
-            const headGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headerH);
-            headGrad.addColorStop(0, "#18181b");
-            headGrad.addColorStop(0.5, "#0f0f12");
-            headGrad.addColorStop(1, "#18181b");
-            ctx.fillStyle = headGrad;
-            ctx.fillRect(cardX, cardY, cardW, headerH);
-            ctx.restore();
-
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(cardX, cardY + headerH);
-            ctx.lineTo(cardX + cardW, cardY + headerH);
-            ctx.stroke();
-
-            const badgeBoxX = cardX + 44;
-            const badgeBoxY = cardY + 46;
-            drawRoundedRect(ctx, badgeBoxX, badgeBoxY, 72, 72, 18);
-            ctx.fillStyle = "#ffffff";
-            ctx.fill();
-
-            ctx.fillStyle = "#050507";
-            ctx.font = "800 28px Inter, Arial, sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText("VB", badgeBoxX + 36, badgeBoxY + 38);
-
-            ctx.textAlign = "left";
-            ctx.textBaseline = "alphabetic";
-            ctx.fillStyle = "#a1a1aa";
-            ctx.font = "600 17px 'JetBrains Mono', monospace";
-            ctx.fillText("VBYTE OFFICIAL RECEIPT", badgeBoxX + 94, cardY + 68);
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "800 36px Inter, Arial, sans-serif";
-            ctx.fillText("Paid Open Source Executor", badgeBoxX + 94, cardY + 114);
-
-            const pillW = 248;
-            const pillH = 44;
-            const pillX = cardX + cardW - pillW - 44;
-            const pillY = cardY + 60;
-            drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 999);
-            ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
-            ctx.fill();
-            ctx.lineWidth = 1.8;
-            ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(pillX + 24, pillY + pillH / 2, 6, 0, Math.PI * 2);
-            ctx.fillStyle = "#34d399";
-            ctx.fill();
-
-            ctx.fillStyle = "#6ee7b7";
-            ctx.font = "700 16px 'JetBrains Mono', monospace";
-            ctx.fillText("VERIFIED FOR TICKET", pillX + 42, pillY + 28);
-
-            const amtBoxX = cardX + 44;
-            const amtBoxY = cardY + headerH + 34;
-            const amtBoxW = cardW - 88;
-            const amtBoxH = 112;
-            drawRoundedRect(ctx, amtBoxX, amtBoxY, amtBoxW, amtBoxH, 22);
-            ctx.fillStyle = "#030304";
-            ctx.fill();
-            ctx.lineWidth = 1.5;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-            ctx.stroke();
-
-            ctx.fillStyle = "#a1a1aa";
-            ctx.font = "600 16px 'JetBrains Mono', monospace";
-            ctx.fillText("TOTAL AMOUNT PAID", amtBoxX + 30, amtBoxY + 42);
-            ctx.fillStyle = "#e4e4e7";
-            ctx.font = "500 19px Inter, Arial, sans-serif";
-            ctx.fillText("Single Product — 1x Paid Open Source Executor", amtBoxX + 30, amtBoxY + 78);
-
-            ctx.textAlign = "right";
-            ctx.fillStyle = "#34d399";
-            ctx.font = "800 44px 'JetBrains Mono', monospace";
-            ctx.fillText(`${record.amountLabel} USD`, amtBoxX + amtBoxW - 30, amtBoxY + 72);
-            ctx.textAlign = "left";
-
-            const rows = [
-                ["Order ID", record.orderId, "#ffffff", true],
-                ["Product", record.productName, "#ffffff", false],
-                ["Payment Method", record.maskedPayment, "#e4e4e7", false],
-                ["Discord", record.discord, "#ffffff", false],
-                ["Email", record.email, "#e4e4e7", false],
-                ["Issued (UTC)", record.issuedAtUtc, "#a1a1aa", false],
-                ["Integrity Hash", record.signature, "#d4d4d8", false]
-            ];
-
-            const tableX = cardX + 44;
-            const tableY = amtBoxY + amtBoxH + 32;
-            const tableW = cardW - 88;
-            const rowH = 74;
-            const tableH = rows.length * rowH;
-
-            drawRoundedRect(ctx, tableX, tableY, tableW, tableH, 22);
-            ctx.fillStyle = "#050507";
-            ctx.fill();
-            ctx.lineWidth = 1.5;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-            ctx.stroke();
-
-            rows.forEach(([label, val, color, bold], idx) => {
-                const yTop = tableY + idx * rowH;
-                if (idx > 0) {
-                    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath();
-                    ctx.moveTo(tableX + 18, yTop);
-                    ctx.lineTo(tableX + tableW - 18, yTop);
-                    ctx.stroke();
-                }
-
-                ctx.fillStyle = "#a1a1aa";
-                ctx.font = "600 18px 'JetBrains Mono', monospace";
-                ctx.fillText(label, tableX + 28, yTop + 44);
-
-                ctx.textAlign = "right";
-                ctx.fillStyle = color;
-                ctx.font = `${bold ? "700" : "600"} 19px 'JetBrains Mono', monospace`;
-                ctx.fillText(String(val || ""), tableX + tableW - 28, yTop + 44);
-                ctx.textAlign = "left";
-            });
-
-            const guideX = cardX + 44;
-            const guideY = tableY + tableH + 34;
-            const guideW = cardW - 88;
-            const guideH = 310;
-
-            drawRoundedRect(ctx, guideX, guideY, guideW, guideH, 24);
-            ctx.fillStyle = "#0d0d10";
-            ctx.fill();
-            ctx.lineWidth = 1.8;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-            ctx.stroke();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "700 18px 'JetBrains Mono', monospace";
-            ctx.fillText("HOW TO COMPLETE YOUR ORDER (FROM THE OWNER)", guideX + 30, guideY + 44);
-
-            const steps = [
-                "1. Open a ticket in the vbyte Discord server and send this PDF receipt to me.",
-                "2. Wait for my response while I verify your receipt in the ticket.",
-                "3. Once verified, I will ask: \"What paid executor would you like?\"",
-                "4. Pick the paid executor you want and I will give it to you."
-            ];
-
-            steps.forEach((stepText, i) => {
-                const sy = guideY + 86 + i * 52;
-                ctx.fillStyle = "#e4e4e7";
-                ctx.font = "500 20px Inter, Arial, sans-serif";
-                ctx.fillText(stepText, guideX + 30, sy);
-            });
-
-            ctx.fillStyle = "#71717a";
-            ctx.font = "500 16px 'JetBrains Mono', monospace";
-            ctx.textAlign = "center";
-            ctx.fillText("vbyte — Reverse Engineering & Open Source • Keep this PDF for ticket verification", width / 2, cardY + cardH - 36);
-            ctx.textAlign = "left";
-
-            return canvas;
-        }
-
-        function dataUrlToUint8Array(dataUrl) {
-            const base64 = dataUrl.split(",")[1] || "";
-            const binary = atob(base64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-            return bytes;
-        }
-
-        function buildReceiptPdfBytes(record) {
-            const pageW = 612;
-            const pageH = 792;
-            const canvas = renderDarkLuxuryReceiptCanvas(record);
-
-            if (!canvas) {
-                const fallbackStream = `BT /F1 12 Tf 50 720 Td (vbyte Receipt - ${sanitizePdfText(record.orderId)}) Tj ET`;
-                return new TextEncoder().encode(
-                    `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n` +
-                    `2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n` +
-                    `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj\n` +
-                    `4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n` +
-                    `5 0 obj << /Length ${fallbackStream.length} >> stream\n${fallbackStream}\nendstream endobj\n` +
-                    `xref\n0 6\n0000000000 65535 f \n` +
-                    `trailer << /Size 6 /Root 1 0 R >>\nstartxref\n0\n%%EOF`
-                );
-            }
-
-            const jpegDataUrl = canvas.toDataURL("image/jpeg", 0.94);
-            const jpegBytes = dataUrlToUint8Array(jpegDataUrl);
-            const imgW = canvas.width;
-            const imgH = canvas.height;
-
-            const contentStream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ`;
-
-            const enc = new TextEncoder();
-            const header = enc.encode("%PDF-1.4\n");
-
-            const obj1 = enc.encode("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-            const obj2 = enc.encode("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
-            const obj3 = enc.encode(
-                `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
-                `/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
-            );
-
-            const obj4Header = enc.encode(
-                `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
-                `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
-            );
-            const obj4Footer = enc.encode("\nendstream\nendobj\n");
-
-            const obj5 = enc.encode(
-                `5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
-            );
-
-            const parts = [];
-            const offsets = [0];
-            let cursor = 0;
-
-            const pushPart = (arr) => {
-                parts.push(arr);
-                cursor += arr.length;
-            };
-
-            pushPart(header);
-
-            offsets.push(cursor);
-            pushPart(obj1);
-
-            offsets.push(cursor);
-            pushPart(obj2);
-
-            offsets.push(cursor);
-            pushPart(obj3);
-
-            offsets.push(cursor);
-            pushPart(obj4Header);
-            pushPart(jpegBytes);
-            pushPart(obj4Footer);
-
-            offsets.push(cursor);
-            pushPart(obj5);
-
-            const xrefStart = cursor;
-            let xrefStr = `xref\n0 6\n0000000000 65535 f \n`;
-            for (let i = 1; i <= 5; i++) {
-                xrefStr += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-            }
-            xrefStr += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-            pushPart(enc.encode(xrefStr));
-
-            const totalLen = parts.reduce((sum, p) => sum + p.length, 0);
-            const merged = new Uint8Array(totalLen);
-            let offset = 0;
-            for (const p of parts) {
-                merged.set(p, offset);
-                offset += p.length;
-            }
-            return merged;
-        }
-
-        async function downloadReceiptPdf() {
-            const { verifiedReceiptRecord } = secureCheckoutStore.get();
-            if (!verifiedReceiptRecord) {
-                showToast("No verified receipt available");
-                return;
-            }
-
-            const expectedSig = await computeOrderIntegrityHash({
-                orderId: verifiedReceiptRecord.orderId,
-                productId: verifiedReceiptRecord.productId,
-                priceUsd: verifiedReceiptRecord.priceUsd,
-                paymentMethod: verifiedReceiptRecord.paymentMethod,
-                maskedPayment: verifiedReceiptRecord.maskedPayment,
-                discord: verifiedReceiptRecord.discord,
-                email: verifiedReceiptRecord.email,
-                issuedAtUtc: verifiedReceiptRecord.issuedAtUtc
-            });
-
-            if (expectedSig !== verifiedReceiptRecord.signature) {
-                showToast("Receipt integrity check failed");
-                return;
-            }
-
-            const pdfBytes = buildReceiptPdfBytes(verifiedReceiptRecord);
-            const blob = new Blob([pdfBytes], { type: "application/pdf" });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `vbyte-receipt-${verifiedReceiptRecord.orderId}.pdf`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast("Downloaded PDF receipt");
-        }
-
-        // =========================================================================
-        // EXECUTORS PROGRESS & DISCORD WIDGET
-        // =========================================================================
-
-        function renderExecutorProgress() {
-            const grid = document.getElementById("tracked-executors-grid");
-            if (!grid) return;
-
-            if (!Array.isArray(EXECUTORS_LIST) || EXECUTORS_LIST.length === 0) {
-                grid.innerHTML = `<p class="text-xs text-neutral-400 bg-black border border-white/15 rounded-xl p-4 col-span-full">no executors yet</p>`;
-                return;
-            }
-
-            grid.innerHTML = EXECUTORS_LIST.map(item => {
-                const colorKey = (item.color || "").toLowerCase().trim();
-                const dotClass = STATUS_COLOR_MAP[colorKey] || "bg-orange-500";
-                const safeName = escapeHTML(item.name || "Unknown");
-                const safeStatus = escapeHTML(item.status || "");
-
-                return `
-                    <div class="bg-black border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="text-sm font-bold italic text-white truncate">${safeName}</p>
-                            <p class="text-xs text-neutral-400 mt-0.5 break-words">${safeStatus}</p>
-                        </div>
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-zinc-950 border border-white/15 shrink-0" title="${safeStatus}">
-                            <span class="w-3 h-3 rounded-full ${dotClass}"></span>
-                        </span>
-                    </div>
-                `;
-            }).join("");
-        }
 
         async function fetchDiscordWidget() {
             const refreshIcon = document.getElementById("refresh-icon");
@@ -1968,7 +1712,6 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             autoDetectLogo();
-            renderExecutorProgress();
             selectPaymentMethod("btc");
             syncOrderSummary();
             enforceServerStateIntegrity();
