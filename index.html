@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>vbyte</title>
+    <title>RatByte</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -25,7 +25,7 @@
     </script>
     <style>
         /* Ultra luxury black-on-black matte textured background with glossy metallic topographic contour lines */
-        .vbyte-bg {
+        .ratbyte-bg {
             position: relative;
             background-color: #030303;
             background-image:
@@ -38,7 +38,7 @@
         }
 
         /* Multi-layered metallic & glossy charcoal topographic contour lines */
-        .vbyte-bg::before {
+        .ratbyte-bg::before {
             content: "";
             position: fixed;
             inset: 0;
@@ -51,7 +51,7 @@
         }
 
         /* Soft luxury vignette and micro-grain depth layer */
-        .vbyte-bg::after {
+        .ratbyte-bg::after {
             content: "";
             position: fixed;
             inset: 0;
@@ -63,7 +63,7 @@
         }
 
         /* Keep page content above atmospheric layers */
-        .vbyte-content {
+        .ratbyte-content {
             position: relative;
             z-index: 1;
         }
@@ -99,10 +99,10 @@
         }
     </style>
 </head>
-<body class="vbyte-bg text-white min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 selection:bg-white selection:text-black antialiased">
+<body class="ratbyte-bg text-white min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 selection:bg-white selection:text-black antialiased">
 
     <!-- Main Container -->
-    <div id="vbyte-app-root" class="vbyte-content w-full max-w-5xl mx-auto space-y-8 my-auto">
+    <div id="ratbyte-app-root" class="ratbyte-content w-full max-w-5xl mx-auto space-y-8 my-auto">
         
         <!-- Top Navigation Bar -->
         <header class="bg-black/85 backdrop-blur-xl border border-white/15 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
@@ -110,18 +110,18 @@
                 <!-- Auto-detecting logo.png with instant monochrome fallback -->
                 <div class="w-11 h-11 rounded-xl bg-zinc-950 border border-white/25 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
                     <img 
-                        id="vbyte-logo-img"
+                        id="ratbyte-logo-img"
                         src="logo.png" 
-                        alt="vbyte logo" 
+                        alt="RatByte logo" 
                         class="w-full h-full object-cover"
                         onload="handleLogoLoaded()"
                         onerror="handleLogoMissing()"
                     >
-                    <span id="vbyte-logo-fallback" class="hidden text-xs font-extrabold tracking-tighter text-white select-none">VB</span>
+                    <span id="ratbyte-logo-fallback" class="hidden text-xs font-extrabold tracking-tighter text-white select-none">RB</span>
                 </div>
                 <div>
                     <div class="flex items-center gap-2.5">
-                        <h1 id="server-name" class="text-xl font-extrabold tracking-tight text-white">vbyte</h1>
+                        <h1 id="server-name" class="text-xl font-extrabold tracking-tight text-white">RatByte</h1>
                         <span id="live-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-white border border-white/20">
                             <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                             Online
@@ -161,11 +161,11 @@
                     </div>
 
                     <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
-                        vbyte
+                        RatByte
                     </h2>
 
                     <p class="text-neutral-300 text-base sm:text-lg leading-relaxed max-w-2xl">
-                        vbyte is a community where we reverse engineer executors and <span class="text-white font-semibold">DLL files</span>, releasing free ones <span class="text-white font-semibold">open source and free</span> for everyone to use.
+                        RatByte is a community where we reverse engineer executors and <span class="text-white font-semibold">DLL files</span>, releasing free ones <span class="text-white font-semibold">open source and free</span> for everyone to use.
                     </p>
 
                     <!-- Action Row -->
@@ -247,7 +247,7 @@
             </div>
         </section>
 
-        <!-- TAB 2: Buy Paid Open Source Executor ($10.00) -->
+        <!-- TAB 2: Executors Progress -->
         <section id="tab-panel-progress" class="hidden space-y-6">
             <div class="bg-zinc-950 border border-white/15 rounded-3xl p-6 sm:p-8 space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/15 pb-4">
@@ -514,7 +514,7 @@
                                             <i class="fa-solid fa-receipt"></i>
                                         </div>
                                         <div>
-                                            <p class="text-[11px] font-mono uppercase tracking-widest text-neutral-400">vbyte Official Receipt</p>
+                                            <p class="text-[11px] font-mono uppercase tracking-widest text-neutral-400">RatByte Official Receipt</p>
                                             <h3 class="text-lg font-extrabold text-white">Paid Open Source Executor</h3>
                                         </div>
                                     </div>
@@ -580,7 +580,7 @@
                                 <li class="bg-zinc-950 border border-white/10 rounded-xl p-3 flex items-start gap-3">
                                     <span class="w-5 h-5 rounded-full bg-white text-black font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
                                     <div>
-                                        <span class="font-semibold text-white">Open a ticket &amp; send it to me:</span> Head to the vbyte Discord server, open a ticket, and send that <span class="text-white font-semibold">PDF receipt</span> directly to me.
+                                        <span class="font-semibold text-white">Open a ticket &amp; send it to me:</span> Head to the RatByte Discord server, open a ticket, and send that <span class="text-white font-semibold">PDF receipt</span> directly to me.
                                     </div>
                                 </li>
 
@@ -687,7 +687,7 @@
                             <i class="fa-brands fa-discord"></i>
                         </div>
                         <div>
-                            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">vbyte Discord</h2>
+                            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-white">RatByte Discord</h2>
                             <p class="text-[11px] text-neutral-400">Server widget</p>
                         </div>
                     </div>
@@ -726,7 +726,7 @@
 
         <!-- Minimal Footer -->
         <footer class="text-center text-xs text-neutral-500 pt-2">
-            vbyte™ &mdash; reverse engineering &amp; open source
+            RatByte™ &mdash; reverse engineering &amp; open source
         </footer>
 
         <!-- Toast Notification Box -->
@@ -755,7 +755,7 @@
                 crypto.getRandomValues(bytes);
                 return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
             } catch {
-                return `vb_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+                return `rb_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
             }
         })();
 
@@ -897,7 +897,7 @@
         }
 
         function installIntegrityObserver() {
-            const root = document.getElementById("vbyte-app-root");
+            const root = document.getElementById("ratbyte-app-root");
             if (!root || typeof MutationObserver === "undefined") return;
 
             if (domGuardObserver) {
@@ -1192,7 +1192,7 @@
 
         async function finalizeReceipt({ methodLabel, maskedPayment, amountLabel, buyer }) {
             const pkg = getAuthoritativeProduct();
-            const orderId = `VB-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+            const orderId = `RB-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
             const issuedAtUtc = new Date().toISOString();
 
             const record = {
@@ -1256,7 +1256,7 @@
 
             ctx.fillStyle = "#ffffff";
             ctx.font = "800 44px Inter, sans-serif";
-            ctx.fillText("vbyte", 96, 125);
+            ctx.fillText("RatByte", 96, 125);
 
             ctx.fillStyle = "#a1a1aa";
             ctx.font = "600 20px monospace";
@@ -1311,7 +1311,7 @@
             ctx.fillStyle = "#d4d4d8";
             ctx.font = "400 21px Inter, sans-serif";
             const steps = [
-                "1. Join the vbyte Discord server and open a ticket.",
+                "1. Join the RatByte Discord server and open a ticket.",
                 "2. Send this PDF receipt to me (the owner) in the ticket.",
                 "3. Wait for me to verify your receipt.",
                 "4. Answer 'What paid executor would you like?' and claim yours."
@@ -1402,7 +1402,7 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = `vbyte-receipt-${record.orderId}.pdf`;
+            link.download = `RatByte-receipt-${record.orderId}.pdf`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -1424,6 +1424,8 @@
             goToCheckoutStage(1);
         }
 
+        // =========================================================================
+        // DISCORD LIVE WIDGET & API FEED
         // =========================================================================
 
         async function fetchDiscordWidget() {
@@ -1457,7 +1459,7 @@
                 renderWidgetData(data);
             } catch (error) {
                 console.error("Discord Widget Fetch Error:", error);
-                setText("server-name", "vbyte");
+                setText("server-name", "RatByte");
                 setText("online-count", "0");
                 setText("channel-count", "0");
                 setText("main-online-count", "0");
@@ -1484,7 +1486,7 @@
             const onlineTotal = data.presence_count ?? members.length;
             const channelTotal = channels.length;
 
-            setText("server-name", "vbyte");
+            setText("server-name", "RatByte");
             setText("online-count", onlineTotal);
             setText("channel-count", channelTotal);
             setText("main-online-count", onlineTotal);
@@ -1567,7 +1569,14 @@
                 const safeUsername = escapeHTML(username);
                 const statusColor = getStatusColor(member.status);
                 const gameActivity = member.game?.name ? `Playing ${escapeHTML(member.game.name)}` : "";
-                const fallbackAvatar = `https://placehold.co/40x40/FFFFFF/000000?text=${encodeURIComponent(username.charAt(0).toUpperCase())}`;
+                const firstChar = Array.from(username)[0] || "U";
+                let encodedInitial = "U";
+                try {
+                    encodedInitial = encodeURIComponent(firstChar.toUpperCase());
+                } catch {
+                    encodedInitial = "U";
+                }
+                const fallbackAvatar = `https://placehold.co/40x40/FFFFFF/000000?text=${encodedInitial}`;
 
                 return `
                     <div class="bg-black p-2.5 rounded-xl border border-white/15 flex items-center gap-3 hover:bg-white/[0.06] transition">
@@ -1682,7 +1691,7 @@
         }
 
         function autoDetectLogo() {
-            const img = document.getElementById("vbyte-logo-img");
+            const img = document.getElementById("ratbyte-logo-img");
             if (!img) return;
 
             if (img.complete) {
@@ -1695,8 +1704,8 @@
         }
 
         function handleLogoLoaded() {
-            const img = document.getElementById("vbyte-logo-img");
-            const fallback = document.getElementById("vbyte-logo-fallback");
+            const img = document.getElementById("ratbyte-logo-img");
+            const fallback = document.getElementById("ratbyte-logo-fallback");
             if (img && img.naturalWidth > 0) {
                 img.classList.remove("hidden");
                 fallback?.classList.add("hidden");
@@ -1704,8 +1713,8 @@
         }
 
         function handleLogoMissing() {
-            const img = document.getElementById("vbyte-logo-img");
-            const fallback = document.getElementById("vbyte-logo-fallback");
+            const img = document.getElementById("ratbyte-logo-img");
+            const fallback = document.getElementById("ratbyte-logo-fallback");
             img?.classList.add("hidden");
             fallback?.classList.remove("hidden");
         }
